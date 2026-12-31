@@ -1,0 +1,152 @@
+name: Hardening Playbooks CI Lint
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-playbooks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Validate Playbooks, YAML, Links, Compliance Codes, CSV Matrix & Anti-Leak
+        run: |
+          python3 - << 'EOF'
+          import csv, re, sys, yaml
+          from pathlib import Path
+
+          errors = []
+          root = Path(".")
+
+          # 0. Anti-leak & hygiene checks
+          for forbidden in ["private", "audits", "evidence", "exports"]:
+              fdir = root / forbidden
+              if fdir.exists() and any(fdir.rglob("*")):
+                  errors.append(f"[ANTI-LEAK] Private directory '{forbidden}/' contains committed files!")
+
+          # 1. Domain & playbook schema definitions
+          playbook_domains = {
+              "00-hypervisors",
+              "10-linux-core",
+              "15-storage-nas",
+              "20-windows-core",
+              "30-services-applications",
+              "40-network-connectivity",
+              "50-soc-monitoring",
+              "60-cloud-saas",
+          }
+          required_fields = [
+              "id", "title", "domain", "priority", "status", "version",
+              "owner", "review_cycle", "last_updated", "applies_to",
+              "isms_policy", "isms_procedure", "isms_bridge",
+              "iso_27001_2022", "nis2_ref", "acn_annex1", "gdpr",
+              "cis_v8_1", "nist_csf_2", "tags",
+          ]
+          annex2_only = {"ID.AM-03", "PR.AT-02", "PR.IR-03", "PR.PS-01", "PR.PS-03", "RC.CO-03"}
+          legacy_csf_re = re.compile(r"\b(PR\.AC-\d+|PR\.PT-\d+|PR\.NW-\d+|DE\.AE-01)\b")
+          bad_nis2_re = re.compile(r"Art\.\s*21\.2\.|Art\.\s*24\.2\.j\b")
+          wikilink_re = re.compile(r"\[\[[A-Za-z0-9_-]+\]\]")
+          md_in_url_re = re.compile(r"\[https?://[^\]]+\]\(https?://")
+          link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+          md_files = sorted(p for p in root.rglob("*.md") if ".git" not in p.parts)
+          seen_ids = {}
+          playbook_ids = {}
+
+          for md in md_files:
+              rel = md.relative_to(root).as_posix()
+              text = md.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+              if md.name != "CHANGELOG.md":
+                  if wikilink_re.search(text):
+                      errors.append(f"[WIKILINK] {rel}: use relative Markdown links instead of [[wikilinks]]")
+                  if legacy_csf_re.search(text):
+                      errors.append(f"[LEGACY CSF] {rel}: contains retired/invalid NIST CSF code ({legacy_csf_re.search(text).group(0)})")
+                  if bad_nis2_re.search(text):
+                      errors.append(f"[BAD NIS2 REF] {rel}: use D.Lgs. 138/2024 Art. 24.2.a-i,l (no Art. 21.2.x or 24.2.j)")
+              if md_in_url_re.search(text):
+                  errors.append(f"[MD-IN-CODE] {rel}: broken Markdown link inside URL/code block")
+
+              # Validate internal relative links
+              for match in link_re.findall(text):
+                  target = match.split("#")[0].strip()
+                  if not target or target.startswith(("http://", "https://", "mailto:")):
+                      continue
+                  if re.match(r"^\[.*\]$|^<.*>$", target):
+                      continue
+                  resolved = (md.parent / target).resolve()
+                  if not resolved.exists():
+                      errors.append(f"[BROKEN LINK] {rel} -> {match}")
+
+              # Validate YAML frontmatter
+              if text.startswith("---\n"):
+                  parts = text.split("---\n", 2)
+                  if len(parts) < 3:
+                      errors.append(f"[YAML] {rel}: unclosed frontmatter")
+                      continue
+                  try:
+                      fm = yaml.safe_load(parts[1]) or {}
+                  except yaml.YAMLError as e:
+                      errors.append(f"[YAML] {rel}: {e}")
+                      continue
+
+                  doc_id = str(fm.get("id", "")).strip()
+                  if doc_id:
+                      if doc_id in seen_ids:
+                          errors.append(f"[DUP ID] {rel}: duplicate id '{doc_id}' (already in {seen_ids[doc_id]})")
+                      seen_ids[doc_id] = rel
+
+                  # Strict schema check for operational playbooks
+                  if md.parent.name in playbook_domains and md.name.startswith("sec-"):
+                      for field in required_fields:
+                          if field not in fm or fm[field] in (None, "", []):
+                              errors.append(f"[SCHEMA] {rel}: missing required frontmatter field '{field}'")
+
+                      expected_prefix = doc_id.lower() + "-"
+                      if doc_id and not md.name.startswith(expected_prefix):
+                          errors.append(f"[NAMING] {rel}: filename must start with '{expected_prefix}'")
+
+                      if fm.get("domain") != md.parent.name:
+                          errors.append(f"[DOMAIN] {rel}: frontmatter domain '{fm.get('domain')}' != folder '{md.parent.name}'")
+
+                      acn_list = fm.get("acn_annex1") or []
+                      for m in acn_list:
+                          if str(m) in annex2_only:
+                              errors.append(f"[ACN ANNEX 2] {rel}: '{m}' belongs to ACN Annex 2 (Essential Entities only)")
+
+                      playbook_ids[doc_id] = rel
+
+          # 2. Validate compliance-matrix.csv syntax & 1:1 parity with all playbooks
+          matrix = root / "compliance-matrix.csv"
+          if not matrix.exists():
+              errors.append("[CSV] Missing root compliance-matrix.csv")
+          else:
+              with matrix.open(encoding="utf-8", newline="") as f:
+                  rows = list(csv.DictReader(f))
+              if not rows:
+                  errors.append("[CSV] compliance-matrix.csv is empty")
+              csv_ids = {r["playbook_id"]: r["file_path"] for r in rows}
+              if csv_ids != playbook_ids:
+                  missing = sorted(set(playbook_ids) - set(csv_ids))
+                  extra = sorted(set(csv_ids) - set(playbook_ids))
+                  path_diff = [k for k in set(playbook_ids) & set(csv_ids) if playbook_ids[k] != csv_ids[k]]
+                  errors.append(f"[CSV PARITY] compliance-matrix.csv out of sync: missing={missing}, extra={extra}, path_diff={path_diff}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+
+          print(f"OK: {len(md_files)} MD files, {len(playbook_ids)} playbooks, compliance-matrix.csv parity & compliance codes validated.")
+          EOF
