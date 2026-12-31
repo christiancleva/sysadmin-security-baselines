@@ -90,14 +90,14 @@ jobs:
                   if not resolved.exists():
                       errors.append(f"[BROKEN LINK] {rel} -> {match}")
 
-              # Validate YAML frontmatter
+              # Validate YAML frontmatter (anchor closing '---' to its own line so '# --- ... ---' comments don't split it)
               if text.startswith("---\n"):
-                  parts = text.split("---\n", 2)
-                  if len(parts) < 3:
+                  fm_match = re.match(r"^---\n(.*?)\n---(?:\n|$)", text, re.DOTALL)
+                  if not fm_match:
                       errors.append(f"[YAML] {rel}: unclosed frontmatter")
                       continue
                   try:
-                      fm = yaml.safe_load(parts[1]) or {}
+                      fm = yaml.safe_load(fm_match.group(1)) or {}
                   except yaml.YAMLError as e:
                       errors.append(f"[YAML] {rel}: {e}")
                       continue
