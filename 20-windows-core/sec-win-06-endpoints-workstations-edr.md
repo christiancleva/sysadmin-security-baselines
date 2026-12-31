@@ -12,7 +12,7 @@ applies_to:
   - "Windows 11 Pro / Enterprise (23H2 / 24H2+)"
   - "Active Directory GPO / Microsoft Intune"
 # --- Governance & Compliance Mapping (aligned with ISO27001-open-toolkit) ---
-isms_policy: ["POL-02", "POL-05", "POL-07"]
+isms_policy: ["POL-00", "POL-02", "POL-05"]
 isms_procedure: ["PROC-04", "PROC-05"]
 isms_bridge: ["TECH-BRIDGE-01", "TECH-BRIDGE-02"]
 iso_27001_2022: ["A.7.7", "A.7.9", "A.7.10", "A.8.1", "A.8.2", "A.8.7", "A.8.9", "A.8.19", "A.8.24"]
@@ -39,11 +39,11 @@ tags:
 # Windows 11 Endpoints, Laptops & Microsoft Defender EDR (`SEC-WIN-06`)
 
 > [!NOTE]
-> **Governance Link:** This playbook implements technical controls defined in [`ISO27001-open-toolkit`](https://github.com/christiancleva/ISO27001-open-toolkit) — Policies: `POL-02` (Access Control), `POL-05` (Vulnerabilities & Network), `POL-07` (Acceptable Use Employees); Procedures: `PROC-04`, `PROC-05`; Registers: `03-registers/reg-07-endpoint-fleet-inventory.csv`; Technical Bridge: `TECH-BRIDGE-01`, `TECH-BRIDGE-02`; ISO/IEC 27001:2022: `A.7.7`, `A.7.9`, `A.7.10`, `A.8.1`, `A.8.2`, `A.8.7`, `A.8.9`, `A.8.19`, `A.8.24`; D.Lgs. 138/2024: `Art. 24.2.e/g/h/i`; ACN Annex 1: `ID.AM-01`, `PR.AA-01`, `PR.AA-05`, `PR.DS-01`, `PR.PS-02`, `DE.CM-09`.
+> **Governance Link:** This playbook implements technical controls defined in [`ISO27001-open-toolkit`](https://github.com/christiancleva/ISO27001-open-toolkit) — Policies: `POL-00` (Acceptable Use Employees), `POL-02` (Access Control), `POL-05` (Vulnerabilities & Network); Procedures: `PROC-04`, `PROC-05`; Registers: `03-registers/reg-07-endpoint-fleet-inventory.csv`; Technical Bridge: `TECH-BRIDGE-01`, `TECH-BRIDGE-02`; ISO/IEC 27001:2022: `A.7.7`, `A.7.9`, `A.7.10`, `A.8.1`, `A.8.2`, `A.8.7`, `A.8.9`, `A.8.19`, `A.8.24`; D.Lgs. 138/2024: `Art. 24.2.e/g/h/i`; ACN Annex 1: `ID.AM-01`, `PR.AA-01`, `PR.AA-05`, `PR.DS-01`, `PR.PS-02`, `DE.CM-09`.
 
 ## 1. Objective & Scope
 
-Employee workstations and mobile laptops are the primary initial-access vector for phishing, infostealers, malicious USB drives, and ransomware. This playbook translates `POL-07` and `TECH-BRIDGE-01` into concrete Windows 11 GPO/Intune controls: **zero local admin for daily users**, **100% BitLocker laptop encryption**, **USB mass-storage blocking**, **automatic screen lock**, **Microsoft Defender Antivirus + Attack Surface Reduction (ASR)** (`DE.CM-09`), and **Windows Defender Firewall** across all profiles.
+Employee workstations and mobile laptops are the primary initial-access vector for phishing, infostealers, malicious USB drives, and ransomware. This playbook translates `POL-00` and `TECH-BRIDGE-01` into concrete Windows 11 GPO/Intune controls: **zero local admin for daily users**, **100% BitLocker laptop encryption**, **USB mass-storage blocking**, **automatic screen lock**, **Microsoft Defender Antivirus + Attack Surface Reduction (ASR)** (`DE.CM-09`), and **Windows Defender Firewall** across all profiles.
 
 * **In Scope:** Standard user enforcement & Windows LAPS, BitLocker for mobile laptops (`A.7.9`), USB removable storage restriction (`A.7.10`), automatic screen lock (`A.7.7`), Microsoft Defender + ASR rules + Tamper Protection (`DE.CM-09`), browser/macro hardening, and Windows Firewall.
 * **Out of Scope:** Windows Server storage/BitLocker base controls (see [Windows BitLocker & Security Policies](sec-win-02-bitlocker-policies.md)) and Windows Update policy (see [Windows Updates & Patching](sec-win-03-updates-patching.md)).
@@ -175,5 +175,5 @@ Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Syste
 ## 8. References & Related Playbooks
 
 * **Related Playbooks:** [Windows BitLocker & Security Policies](sec-win-02-bitlocker-policies.md) · [Windows Updates & Patching](sec-win-03-updates-patching.md) · [Windows Logging & Wazuh Agent](sec-win-05-logging-wazuh-agent.md) · [Secure Wiping & Hardware Decommissioning](../15-storage-nas/sec-stg-02-secure-wiping-decommissioning.md) · [Microsoft 365 & Entra ID](../60-cloud-saas/sec-cld-01-microsoft-365-entra-id.md)
-* **Governance Bridge:** [`ISO27001-open-toolkit` — `04-technical-bridge/hardening-linux-and-ad.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/04-technical-bridge/hardening-linux-and-ad.md) · [`reg-07-endpoint-fleet-inventory.csv`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/03-registers/reg-07-endpoint-fleet-inventory.csv) · [`pol-07-acceptable-use-employees.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/01-policies/pol-07-acceptable-use-employees.md)
+* **Governance Bridge:** [`ISO27001-open-toolkit` — `04-technical-bridge/hardening-linux-and-ad.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/04-technical-bridge/hardening-linux-and-ad.md) · [`reg-07-endpoint-fleet-inventory.csv`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/03-registers/reg-07-endpoint-fleet-inventory.csv) · [`pol-00-acceptable-use-employees.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/01-policies/pol-00-acceptable-use-employees.md)
 * **Vendor Docs:** [Microsoft Learn — Attack Surface Reduction (ASR) Rules](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction) · [CIS Microsoft Windows 11 Benchmark](https://www.cisecurity.org/cis-benchmarks)

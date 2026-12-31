@@ -18,7 +18,7 @@ Questo repository è il **braccio operativo** di [`ISO27001-open-toolkit`](https
 flowchart LR
     subgraph GOV["ISO27001-open-toolkit (CISO / Governance & Audit)"]
         CORE["00-isms-core/<br/>Perimetro, RACI & SoA 93 Controlli"]
-        POL["01-policies/ & 02-procedures/<br/>Policy '6+1' & Procedure SOP"]
+        POL["01-policies/ & 02-procedures/<br/>Policy '7+1' & Procedure SOP"]
         REG["03-registers/ & 05-nis2-italy-overlay/<br/>Registri CSV & 37 Misure ACN"]
         BRIDGE["04-technical-bridge/<br/>TECH-BRIDGE-01..06 & Snippet Read-Only"]
         CORE --> POL --> REG

@@ -18,7 +18,7 @@ This repository is the **operational companion** to [`ISO27001-open-toolkit`](ht
 flowchart LR
     subgraph GOV["ISO27001-open-toolkit (CISO / Governance & Audit)"]
         CORE["00-isms-core/<br/>Scope, RACI & 93-Control SoA"]
-        POL["01-policies/ & 02-procedures/<br/>'6+1' Policies & SOPs"]
+        POL["01-policies/ & 02-procedures/<br/>'7+1' Policies & SOPs"]
         REG["03-registers/ & 05-nis2-italy-overlay/<br/>Live CSVs & ACN 37 Measures"]
         BRIDGE["04-technical-bridge/<br/>TECH-BRIDGE-01..06 & Read-Only Snippets"]
         CORE --> POL --> REG
@@ -94,7 +94,7 @@ flowchart LR
 | **`SEC-WIN-03`** | `P0` | [Windows Update & Patching Hardening Baseline](20-windows-core/sec-win-03-updates-patching.md) | `POL-05` | `TECH-BRIDGE-01`, `06` |
 | **`SEC-WIN-04`** | `P0` | [Veeam Backup & Replication (VBR) & Hardened Repository Baseline](20-windows-core/sec-win-04-backup-veeam-vbr.md) | `POL-02`, `POL-03`, `POL-06` | `TECH-BRIDGE-05` |
 | **`SEC-WIN-05`** | `P0` | [Logging, Time Sync, Sysmon & Wazuh Agent (Windows) Baseline](20-windows-core/sec-win-05-logging-wazuh-agent.md) | `POL-04`, `POL-05` | `TECH-BRIDGE-02` |
-| **`SEC-WIN-06`** | `P0` | [Windows 11 Endpoints, Laptops & Microsoft Defender EDR Baseline](20-windows-core/sec-win-06-endpoints-workstations-edr.md) | `POL-02`, `POL-05`, `POL-07` | `TECH-BRIDGE-01`, `02` |
+| **`SEC-WIN-06`** | `P0` | [Windows 11 Endpoints, Laptops & Microsoft Defender EDR Baseline](20-windows-core/sec-win-06-endpoints-workstations-edr.md) | `POL-00`, `POL-02`, `POL-05` | `TECH-BRIDGE-01`, `02` |
 
 ### `30-services-applications/` — Identity, Databases, Containers, Web, ERP & Bastion
 | ID | Priority | Playbook | Policies | Bridge |
@@ -115,7 +115,7 @@ flowchart LR
 | **`SEC-NET-01`** | `P0` | [Firewall Rules, VLAN Segmentation & IDS/IPS (pfSense / OPNsense)](40-network-connectivity/sec-net-01-firewall-pfsense-opnsense.md) | `POL-02`, `POL-04`, `POL-05` | `TECH-BRIDGE-03` |
 | **`SEC-NET-02`** | `P0` | [Remote Access & Site-to-Site VPN (OpenVPN & WireGuard)](40-network-connectivity/sec-net-02-vpn-wireguard-openvpn.md) | `POL-02`, `POL-05`, `POL-06` | `TECH-BRIDGE-03` |
 | **`SEC-NET-03`** | `P1` | [Managed Network Switches (Layer 2) Hardening Baseline](40-network-connectivity/sec-net-03-network-switches-layer2.md) | `POL-02`, `POL-05` | `TECH-BRIDGE-03` |
-| **`SEC-NET-04`** | `P1` | [Corporate Wi-Fi & Guest Network Hardening Baseline](40-network-connectivity/sec-net-04-wifi-enterprise-guest.md) | `POL-02`, `POL-05`, `POL-07` | `TECH-BRIDGE-03` |
+| **`SEC-NET-04`** | `P1` | [Corporate Wi-Fi & Guest Network Hardening Baseline](40-network-connectivity/sec-net-04-wifi-enterprise-guest.md) | `POL-00`, `POL-02`, `POL-05` | `TECH-BRIDGE-03` |
 
 ### `50-soc-monitoring/` — SIEM, Incident Response, Vulnerability Mgmt & SLA
 | ID | Priority | Playbook | Policies | Bridge |
@@ -128,7 +128,7 @@ flowchart LR
 ### `60-cloud-saas/` — Cloud Identity & Email Security
 | ID | Priority | Playbook | Policies | Bridge |
 | :--- | :---: | :--- | :--- | :--- |
-| **`SEC-CLD-01`** | `P0` | [Microsoft 365 & Microsoft Entra ID Tenant Hardening Baseline](60-cloud-saas/sec-cld-01-microsoft-365-entra-id.md) | `POL-02`, `POL-03`, `POL-04`, `POL-06` | `TECH-BRIDGE-01`, `05` |
+| **`SEC-CLD-01`** | `P0` | [Microsoft 365 & Microsoft Entra ID Tenant Hardening Baseline](60-cloud-saas/sec-cld-01-microsoft-365-entra-id.md) | `POL-02`, `POL-03`, `POL-04`, `POL-06`, `POL-07` | `TECH-BRIDGE-01`, `05` |
 | **`SEC-CLD-02`** | `P0` | [Email Security & Domain Anti-Spoofing (SPF, DKIM, DMARC & MTA-STS)](60-cloud-saas/sec-cld-02-email-security-spf-dkim-dmarc.md) | `POL-04`, `POL-05`, `POL-06` | `TECH-BRIDGE-03`, `05` |
 
 ---

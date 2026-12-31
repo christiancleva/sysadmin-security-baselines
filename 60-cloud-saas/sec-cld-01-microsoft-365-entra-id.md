@@ -12,7 +12,7 @@ applies_to:
   - "Microsoft 365 Business Basic / Standard / Premium & Enterprise (E3/E5)"
   - "Microsoft Entra ID (Free / P1 / P2)"
 # --- Governance & Compliance Mapping (aligned with ISO27001-open-toolkit) ---
-isms_policy: ["POL-02", "POL-03", "POL-04", "POL-06"]
+isms_policy: ["POL-02", "POL-03", "POL-04", "POL-06", "POL-07"]
 isms_procedure: ["PROC-01", "PROC-02", "PROC-04"]
 isms_bridge: ["TECH-BRIDGE-01", "TECH-BRIDGE-05"]
 iso_27001_2022: ["A.5.15", "A.5.16", "A.5.18", "A.5.23", "A.8.2", "A.8.5", "A.8.12", "A.8.13", "A.8.15"]
@@ -39,7 +39,7 @@ tags:
 # Microsoft 365 & Microsoft Entra ID Tenant Hardening (`SEC-CLD-01`)
 
 > [!NOTE]
-> **Governance Link:** This playbook implements technical controls defined in [`ISO27001-open-toolkit`](https://github.com/christiancleva/ISO27001-open-toolkit) — Policies: `POL-02` (Access Control), `POL-03` (Backup & Continuity), `POL-04`, `POL-06` (Supply Chain & Cloud); Procedures: `PROC-01`, `PROC-02`, `PROC-04`; Technical Bridge: `TECH-BRIDGE-01`, `TECH-BRIDGE-05`; ISO/IEC 27001:2022: `A.5.15`, `A.5.16`, `A.5.18`, `A.5.23`, `A.8.2`, `A.8.5`, `A.8.12`, `A.8.13`, `A.8.15`; D.Lgs. 138/2024: `Art. 24.2.b/c/d/i/l`; ACN Annex 1: `ID.AM-04`, `PR.AA-01`, `PR.AA-03`, `PR.AA-05`, `PR.DS-01`, `PR.DS-11`, `PR.PS-04`, `DE.CM-01`.
+> **Governance Link:** This playbook implements technical controls defined in [`ISO27001-open-toolkit`](https://github.com/christiancleva/ISO27001-open-toolkit) — Policies: `POL-02` (Access Control), `POL-03` (Backup & Continuity), `POL-04`, `POL-06` (Supply Chain & Cloud), `POL-07` (AI Governance & OAuth/Shadow AI Control); Procedures: `PROC-01`, `PROC-02`, `PROC-04`; Technical Bridge: `TECH-BRIDGE-01`, `TECH-BRIDGE-05`; ISO/IEC 27001:2022: `A.5.15`, `A.5.16`, `A.5.18`, `A.5.23`, `A.8.2`, `A.8.5`, `A.8.12`, `A.8.13`, `A.8.15`; D.Lgs. 138/2024: `Art. 24.2.b/c/d/i/l`; ACN Annex 1: `ID.AM-04`, `PR.AA-01`, `PR.AA-03`, `PR.AA-05`, `PR.DS-01`, `PR.DS-11`, `PR.PS-04`, `DE.CM-01`.
 
 ## 1. Objective & Scope
 
@@ -79,7 +79,7 @@ Compromised Microsoft 365 accounts (via password spraying, legacy IMAP/POP/SMTP 
 
 ### 3.3 OAuth App Consent, Exchange Forwarding & SharePoint Sharing (`A.8.12`)
 Block the most common post-phishing persistence and exfiltration (`IS-1`) techniques:
-* **Restrict User OAuth App Consent:** In **Entra ID > Enterprise Applications > Consent and permissions**, set *User consent for applications* to **Do not allow user consent** (or allow only Microsoft-verified publishers for low-impact permissions) and enable the **Admin consent workflow** so IT reviews every third-party SaaS integration (`POL-06`).
+* **Restrict User OAuth App Consent:** In **Entra ID > Enterprise Applications > Consent and permissions**, set *User consent for applications* to **Do not allow user consent** (or allow only Microsoft-verified publishers for low-impact permissions) and enable the **Admin consent workflow** so IT reviews every third-party SaaS and Shadow AI integration (`POL-06`, `POL-07`).
 * **Block Automatic External Email Forwarding:** In **Microsoft 365 Defender > Policies & rules > Threat policies > Anti-spam outbound policy**, set *Automatic forwarding rules* to **Off – Forwarding is disabled** (stops attackers from silently forwarding compromised mailboxes outside the company!).
 * **SharePoint & OneDrive External Sharing:** Under **SharePoint Admin Center > Policies > Sharing**, disable anonymous **"Anyone" links** (require *Specific people* / authenticated guests), set default link scope to *Specific people*, and enforce automatic expiration (e.g., 30 days) on external links.
 
@@ -160,5 +160,5 @@ Get-HostedOutboundSpamFilterPolicy | Select-Object Name, AutoForwardingMode
 ## 8. References & Related Playbooks
 
 * **Related Playbooks:** [Email Security: SPF, DKIM, DMARC & MTA-STS](sec-cld-02-email-security-spf-dkim-dmarc.md) · [Windows Backup (Veeam VBR & VB365)](../20-windows-core/sec-win-04-backup-veeam-vbr.md) · [Windows Endpoints & EDR](../20-windows-core/sec-win-06-endpoints-workstations-edr.md) · [Bastion & Vaultwarden](../30-services-applications/sec-svc-09-bastion-vaultwarden.md)
-* **Governance Bridge:** [`ISO27001-open-toolkit` — `04-technical-bridge/immutable-backup-veeam-m365.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/04-technical-bridge/immutable-backup-veeam-m365.md) · [`pol-06-supply-chain-security.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/01-policies/pol-06-supply-chain-security.md)
+* **Governance Bridge:** [`ISO27001-open-toolkit` — `04-technical-bridge/immutable-backup-veeam-m365.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/04-technical-bridge/immutable-backup-veeam-m365.md) · [`pol-06-supply-chain-security.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/01-policies/pol-06-supply-chain-security.md) · [`pol-07-ai-governance-and-acceptable-use.md`](https://github.com/christiancleva/ISO27001-open-toolkit/blob/main/01-policies/pol-07-ai-governance-and-acceptable-use.md)
 * **Official Docs:** [CIS Microsoft 365 Foundations Benchmark](https://www.cisecurity.org/benchmark/microsoft_365) · [Wazuh Documentation — Monitoring Microsoft 365](https://documentation.wazuh.com/current/cloud-security/office365/index.html)

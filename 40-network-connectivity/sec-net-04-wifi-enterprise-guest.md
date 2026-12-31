@@ -11,7 +11,7 @@ last_updated: 2026-12-30
 applies_to:
   - "Enterprise Wireless Controllers & APs (UniFi, Aruba Instant, Cisco Meraki/Catalyst, MikroTik CAPsMAN)"
 # --- Governance & Compliance Mapping (aligned with ISO27001-open-toolkit) ---
-isms_policy: ["POL-02", "POL-05", "POL-07"]
+isms_policy: ["POL-00", "POL-02", "POL-05"]
 isms_procedure: ["PROC-05"]
 isms_bridge: ["TECH-BRIDGE-03"]
 iso_27001_2022: ["A.8.5", "A.8.9", "A.8.20", "A.8.21", "A.8.22", "A.8.24"]
@@ -36,7 +36,7 @@ tags:
 # Corporate Wi-Fi & Guest Network Hardening Baseline (`SEC-NET-04`)
 
 > [!NOTE]
-> **Governance Link:** This playbook implements technical controls defined in [`ISO27001-open-toolkit`](https://github.com/christiancleva/ISO27001-open-toolkit) — Policies: `POL-02` (Access Control), `POL-05` (Vulnerabilities & Network), `POL-07` (Acceptable Use); Procedure: `PROC-05`; Technical Bridge: `TECH-BRIDGE-03`; ISO/IEC 27001:2022: `A.8.5`, `A.8.9`, `A.8.20–A.8.22`, `A.8.24`; D.Lgs. 138/2024: `Art. 24.2.a/h/i`; ACN Annex 1: `PR.AA-01`, `PR.AA-05`, `PR.DS-02`, `PR.IR-01`, `PR.PS-04`.
+> **Governance Link:** This playbook implements technical controls defined in [`ISO27001-open-toolkit`](https://github.com/christiancleva/ISO27001-open-toolkit) — Policies: `POL-00` (Acceptable Use), `POL-02` (Access Control), `POL-05` (Vulnerabilities & Network); Procedure: `PROC-05`; Technical Bridge: `TECH-BRIDGE-03`; ISO/IEC 27001:2022: `A.8.5`, `A.8.9`, `A.8.20–A.8.22`, `A.8.24`; D.Lgs. 138/2024: `Art. 24.2.a/h/i`; ACN Annex 1: `PR.AA-01`, `PR.AA-05`, `PR.DS-02`, `PR.IR-01`, `PR.PS-04`.
 
 ## 1. Objective & Scope
 
